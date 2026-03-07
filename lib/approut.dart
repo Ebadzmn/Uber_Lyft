@@ -4,6 +4,9 @@ import 'package:uber_lyft_coupon/auth/controller/login_controller.dart';
 import 'package:uber_lyft_coupon/profile/presentation/change_name_screen.dart';
 import 'package:uber_lyft_coupon/auth/controller/signup_controller.dart';
 import 'auth/controller/otp_controller.dart';
+import 'auth/controller/forget_password_controller.dart';
+import 'auth/controller/forgot_otp_controller.dart';
+import 'auth/controller/reset_password_controller.dart';
 import 'auth/presentation/login_screen.dart';
 import 'auth/presentation/otpscreenforsignup.dart';
 import 'splash/presentation/splash_screen.dart';
@@ -59,9 +62,24 @@ class AppRoute {
     GetPage(
       name: forgotPassword,
       page: () => const Forgetpasswordemailscreen(),
+      binding: BindingsBuilder(() {
+        Get.lazyPut(() => ForgetPasswordController(), fenix: true);
+      }),
     ),
-    GetPage(name: otpForgetPassword, page: () => const Otpforforgetpassword()),
-    GetPage(name: createNewPassword, page: () => const Creatnewpassword()),
+    GetPage(
+      name: otpForgetPassword,
+      page: () => const Otpforforgetpassword(),
+      binding: BindingsBuilder(() {
+        Get.put(ForgotOtpController());
+      }),
+    ),
+    GetPage(
+      name: createNewPassword,
+      page: () => const Creatnewpassword(),
+      binding: BindingsBuilder(() {
+        Get.put(ResetPasswordController());
+      }),
+    ),
     GetPage(
       name: signup,
       page: () => const SignupScreen(),

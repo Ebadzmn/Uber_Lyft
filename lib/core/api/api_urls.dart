@@ -10,7 +10,10 @@ class ApiUrls {
   // ─────────────── Endpoint paths ────────────────
   static const String signUp = '/user';
   static const String login = '/auth/login';
+  static const String forgetPassword = '/auth/forget-password';
   static const String verifyOtp = '/auth/verify-otp';
+  static const String forgotOtpVerify = '/auth/verify-otp';
+  static const String resetPassword = '/auth/reset-password';
   static const String resendOtp = '/auth/resend-otp';
   static const String refreshToken = '/refresh-token';
   static const String helpRequest = '/help-request';

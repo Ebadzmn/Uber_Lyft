@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../app_colore/app_colore.dart';
-import '../../app_text/app_text.dart';
-import '../../approut.dart';
+import '../controller/forgot_otp_controller.dart';
 
 class Otpforforgetpassword extends StatelessWidget {
   const Otpforforgetpassword({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.find<ForgotOtpController>();
+
     return Scaffold(
       backgroundColor: AppColor.white,
       appBar: AppBar(
@@ -24,8 +25,8 @@ class Otpforforgetpassword extends StatelessWidget {
               child: Container(
                 height: 40.h,
                 width: 40.w,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9), // Subtle light gray for the back button circle
+                decoration: const BoxDecoration(
+                  color: Color(0xFFF1F5F9),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
@@ -51,8 +52,8 @@ class Otpforforgetpassword extends StatelessWidget {
                     Container(
                       height: 120.r,
                       width: 120.r,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFECCC), // Light orange outer circle
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFFFECCC),
                         shape: BoxShape.circle,
                       ),
                       child: Center(
@@ -60,7 +61,7 @@ class Otpforforgetpassword extends StatelessWidget {
                           height: 90.r,
                           width: 90.r,
                           decoration: const BoxDecoration(
-                            color: Color(0xFF0F172A), // Dark middle circle
+                            color: Color(0xFF0F172A),
                             shape: BoxShape.circle,
                           ),
                           child: Center(
@@ -79,7 +80,7 @@ class Otpforforgetpassword extends StatelessWidget {
                       child: Container(
                         padding: EdgeInsets.all(6.r),
                         decoration: const BoxDecoration(
-                          color: Color(0xFF1E293B), // Dark circle for checkmark
+                          color: Color(0xFF1E293B),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -94,7 +95,7 @@ class Otpforforgetpassword extends StatelessWidget {
               ),
               SizedBox(height: 32.h),
               Text(
-                "Verify OTP",
+                'Verify OTP',
                 style: TextStyle(
                   fontSize: 24.sp,
                   fontWeight: FontWeight.w700,
@@ -103,20 +104,18 @@ class Otpforforgetpassword extends StatelessWidget {
               ),
               SizedBox(height: 12.h),
               Text(
-                "Enter the 4-digit code sent to your email",
+                'Enter the 4-digit code sent to your email',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  color: AppColor.textGray,
-                ),
+                style: TextStyle(fontSize: 14.sp, color: AppColor.textGray),
               ),
               SizedBox(height: 8.h),
+              // Show the email the OTP was sent to
               Text(
-                "Jhon@gmail.com",
+                controller.email,
                 style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFFF97316), // Orange color from design
+                  color: const Color(0xFFF97316),
                 ),
               ),
               SizedBox(height: 40.h),
@@ -135,6 +134,8 @@ class Otpforforgetpassword extends StatelessWidget {
                     ),
                     child: Center(
                       child: TextField(
+                        controller: controller.otpControllers[index],
+                        focusNode: controller.focusNodes[index],
                         textAlign: TextAlign.center,
                         keyboardType: TextInputType.number,
                         maxLength: 1,
@@ -144,79 +145,122 @@ class Otpforforgetpassword extends StatelessWidget {
                           color: AppColor.primaryDark,
                         ),
                         decoration: const InputDecoration(
-                          counterText: "",
+                          counterText: '',
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.zero,
                         ),
+                        onChanged: (value) =>
+                            controller.onOtpChanged(value, index),
                       ),
                     ),
                   ),
                 ),
               ),
               SizedBox(height: 32.h),
-              ElevatedButton(
-                onPressed: () {
-                  Get.toNamed(AppRoute.createNewPassword);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColor.primaryDark,
-                  minimumSize: Size(double.infinity, 56.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
+              // Verify Button
+              Obx(
+                () => ElevatedButton(
+                  onPressed: controller.isLoading.value
+                      ? null
+                      : controller.verifyOtp,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColor.primaryDark,
+                    disabledBackgroundColor: AppColor.primaryDark.withOpacity(
+                      0.6,
+                    ),
+                    minimumSize: Size(double.infinity, 56.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    elevation: 0,
                   ),
-                  elevation: 0,
-                ),
-                child: Text(
-                  "Verify",
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w700,
-                    color: AppColor.white,
-                  ),
+                  child: controller.isLoading.value
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2.5,
+                          ),
+                        )
+                      : Text(
+                          'Verify',
+                          style: TextStyle(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w700,
+                            color: AppColor.white,
+                          ),
+                        ),
                 ),
               ),
               SizedBox(height: 24.h),
-              RichText(
-                text: TextSpan(
-                  text: "Didn't receive the code? ",
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    color: AppColor.textGray,
-                  ),
-                  children: [
-                    TextSpan(
-                      text: "Resend Code",
+              // Resend Code
+              Obx(
+                () => GestureDetector(
+                  onTap: controller.countdown.value == 0
+                      ? controller.resendOtp
+                      : null,
+                  child: RichText(
+                    text: TextSpan(
+                      text: "Didn't receive the code? ",
                       style: TextStyle(
                         fontSize: 14.sp,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFFF97316),
+                        color: AppColor.textGray,
                       ),
+                      children: [
+                        TextSpan(
+                          text: 'Resend Code',
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w700,
+                            color: controller.countdown.value == 0
+                                ? const Color(0xFFF97316)
+                                : AppColor.textGray,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
               SizedBox(height: 16.h),
               // Timer Badge
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
-                  borderRadius: BorderRadius.circular(20.r),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.access_time_filled, color: Colors.white, size: 16),
-                    SizedBox(width: 8.w),
-                    Text(
-                      "Code expires in ",
-                      style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 12.sp),
-                    ),
-                    Text(
-                      "01:55",
-                      style: TextStyle(color: const Color(0xFFF97316), fontSize: 12.sp, fontWeight: FontWeight.w700),
-                    ),
-                  ],
+              Obx(
+                () => Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 8.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0F172A),
+                    borderRadius: BorderRadius.circular(20.r),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.access_time_filled,
+                        color: Colors.white,
+                        size: 16,
+                      ),
+                      SizedBox(width: 8.w),
+                      Text(
+                        'Code expires in ',
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.8),
+                          fontSize: 12.sp,
+                        ),
+                      ),
+                      Text(
+                        controller.formattedCountdown,
+                        style: TextStyle(
+                          color: const Color(0xFFF97316),
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               SizedBox(height: 40.h),
@@ -224,9 +268,9 @@ class Otpforforgetpassword extends StatelessWidget {
               Container(
                 padding: EdgeInsets.all(16.r),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF452B2B), // Dark brownish red from design
+                  color: const Color(0xFF452B2B),
                   borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(color: const Color(0xFFEF4444)), // Red border
+                  border: Border.all(color: const Color(0xFFEF4444)),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,7 +281,11 @@ class Otpforforgetpassword extends StatelessWidget {
                         color: Color(0xFFF97316),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.priority_high, color: Colors.white, size: 12),
+                      child: const Icon(
+                        Icons.priority_high,
+                        color: Colors.white,
+                        size: 12,
+                      ),
                     ),
                     SizedBox(width: 12.w),
                     Expanded(
@@ -245,7 +293,7 @@ class Otpforforgetpassword extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "Security Tip",
+                            'Security Tip',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 14.sp,
@@ -254,7 +302,7 @@ class Otpforforgetpassword extends StatelessWidget {
                           ),
                           SizedBox(height: 4.h),
                           Text(
-                            "Never share your OTP with anyone. will never ask for your OTP via call or email.",
+                            'Never share your OTP with anyone. We will never ask for your OTP via call or email.',
                             style: TextStyle(
                               color: Colors.white.withOpacity(0.8),
                               fontSize: 11.sp,

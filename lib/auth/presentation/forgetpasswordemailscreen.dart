@@ -3,13 +3,15 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../app_colore/app_colore.dart';
 import '../../app_text/app_text.dart';
-import '../../approut.dart';
+import '../controller/forget_password_controller.dart';
 
 class Forgetpasswordemailscreen extends StatelessWidget {
   const Forgetpasswordemailscreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.find<ForgetPasswordController>();
+
     return Scaffold(
       backgroundColor: AppColor.white,
       appBar: AppBar(
@@ -24,8 +26,8 @@ class Forgetpasswordemailscreen extends StatelessWidget {
               child: Container(
                 height: 40.h,
                 width: 40.w,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9), // Subtle light gray for the back button circle
+                decoration: const BoxDecoration(
+                  color: Color(0xFFF1F5F9),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
@@ -83,6 +85,8 @@ class Forgetpasswordemailscreen extends StatelessWidget {
               ),
               SizedBox(height: 12.h),
               TextField(
+                controller: controller.emailController,
+                keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
                   hintText: AppText.emailHint,
                   hintStyle: TextStyle(
@@ -103,29 +107,46 @@ class Forgetpasswordemailscreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12.r),
                     borderSide: BorderSide(color: AppColor.primaryDark),
                   ),
-                  contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 16.h,
+                  ),
                 ),
               ),
               SizedBox(height: 32.h),
-              ElevatedButton(
-                onPressed: () {
-                  Get.toNamed(AppRoute.otpForgetPassword);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColor.primaryDark,
-                  minimumSize: Size(double.infinity, 56.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
+              Obx(
+                () => ElevatedButton(
+                  onPressed: controller.isLoading.value
+                      ? null
+                      : controller.submit,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColor.primaryDark,
+                    disabledBackgroundColor: AppColor.primaryDark.withOpacity(
+                      0.6,
+                    ),
+                    minimumSize: Size(double.infinity, 56.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    elevation: 0,
                   ),
-                  elevation: 0,
-                ),
-                child: Text(
-                  AppText.sendBtn,
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w700,
-                    color: AppColor.white,
-                  ),
+                  child: controller.isLoading.value
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2.5,
+                          ),
+                        )
+                      : Text(
+                          AppText.sendBtn,
+                          style: TextStyle(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w700,
+                            color: AppColor.white,
+                          ),
+                        ),
                 ),
               ),
             ],
